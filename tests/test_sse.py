@@ -100,6 +100,8 @@ async def test_retry(aiohttp_client: AiohttpClient) -> None:
     async def func(request: web.Request) -> web.StreamResponse:
         resp = EventSourceResponse()
         await resp.prepare(request)
+        with pytest.raises(TypeError, match="retry must be an integer"):
+            await resp.send("foo", retry=True)
         with pytest.raises(ValueError, match="retry must not be negative"):
             await resp.send("foo", retry=-1)
         await resp.send("foo", retry=1)

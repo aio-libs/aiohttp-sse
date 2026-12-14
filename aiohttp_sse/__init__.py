@@ -158,7 +158,8 @@ class EventSourceResponse(StreamResponse):
             for named events. The default event type is "message".
             Must not contain line separators.
         :param int retry: The reconnection time to use when attempting to send
-            the event, in milliseconds. Must not be negative.
+            the event, in milliseconds. Must be a non-negative integer,
+            excluding booleans.
 
         Raises ``TimeoutError`` and aborts the connection if the write
         exceeds the response's ``send_timeout`` (i.e. a stalled client).
@@ -185,6 +186,8 @@ class EventSourceResponse(StreamResponse):
             buffer.write(self._sep)
 
         if retry is not None:
+            if isinstance(retry, bool) or not isinstance(retry, int):
+                raise TypeError("retry must be an integer")
             if retry < 0:
                 raise ValueError("retry must not be negative")
             buffer.write(f"retry: {retry}")
