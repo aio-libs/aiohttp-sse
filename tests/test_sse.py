@@ -102,6 +102,8 @@ async def test_retry(aiohttp_client: AiohttpClient) -> None:
         await resp.prepare(request)
         with pytest.raises(TypeError, match="retry must be an integer"):
             await resp.send("foo", retry=True)
+        with pytest.raises(TypeError, match="retry must be an integer"):
+            await resp.send("foo", retry=1.5)  # type: ignore[arg-type]
         with pytest.raises(ValueError, match="retry must not be negative"):
             await resp.send("foo", retry=-1)
         await resp.send("foo", retry=1)
