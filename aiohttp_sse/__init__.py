@@ -180,9 +180,12 @@ class EventSourceResponse(StreamResponse):
             buffer.write(f"event: {event}")
             buffer.write(self._sep)
 
-        for chunk in self.LINE_SEP_EXPR.split(data):
-            buffer.write(f"data: {chunk}")
-            buffer.write(self._sep)
+        # Normalize only SSE line endings, preserving empty and trailing lines.
+        if "\r" in data:
+            data = data.replace("\r\n", "\n").replace("\r", "\n")
+        buffer.write("data: ")
+        buffer.write(data.replace("\n", f"{self._sep}data: "))
+        buffer.write(self._sep)
 
         if retry is not None:
             if retry < 0:

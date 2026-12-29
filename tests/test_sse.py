@@ -441,6 +441,28 @@ async def test_multiline_data(
     assert streamed_data == expected.format(stream_sep)
 
 
+@pytest.mark.parametrize("sep", ["\r\n", "\n", "\r"])
+async def test_empty_and_mixed_data_lines(
+    aiohttp_client: AiohttpClient, sep: str
+) -> None:
+    async def handler(request: web.Request) -> web.StreamResponse:
+        async with sse_response(request, sep=sep) as sse:
+            await sse.send("")
+            await sse.send("\r\none\rtwo\r\n\n三\u2028four\r", id="", event="", retry=0)
+        return sse
+
+    app = web.Application()
+    app.router.add_get("/", handler)
+    client = await aiohttp_client(app)
+    response = await client.get("/")
+    expected = (
+        "data: {0}{0}"
+        "id: {0}event: {0}data: {0}data: one{0}data: two{0}"
+        "data: {0}data: 三\u2028four{0}data: {0}retry: 0{0}{0}"
+    )
+    assert await response.text() == expected.format(sep)
+
+
 class TestSSEState:
     async def test_context_states(self, aiohttp_client: AiohttpClient) -> None:
         async def func(request: web.Request) -> web.StreamResponse:

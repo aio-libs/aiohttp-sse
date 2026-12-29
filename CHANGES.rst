@@ -4,6 +4,11 @@ CHANGES
 
 .. towncrier release notes start
 
+Unreleased
+==========
+
+- Faster formatting of large and multiline data in ``EventSourceResponse.send()``.
+
 3.0 (2026-10-11)
 ================
 
